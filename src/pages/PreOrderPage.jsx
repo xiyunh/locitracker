@@ -8,6 +8,7 @@ import { inputClass, labelClass } from '../lib/ui'
 import { catalog, getProductById, productLabel } from '../data/catalog'
 import {
   createSubmissionId,
+  joinWaitlist,
   savePreOrderLocally,
   savePreOrderToSupabase,
 } from '../services/preorderApi'
@@ -39,10 +40,15 @@ export default function PreOrderPage() {
     }
 
     savePreOrderLocally(submission)
-    try {
-      await savePreOrderToSupabase(submission)
-    } catch {
-      // Saved locally either way; the waitlist entry is not lost.
+    // The edge function records the entry and sends the confirmation email;
+    // if it is unreachable, fall back to a direct table insert.
+    const result = await joinWaitlist(submission)
+    if (!result) {
+      try {
+        await savePreOrderToSupabase(submission)
+      } catch {
+        // Saved locally either way; the waitlist entry is not lost.
+      }
     }
     setSaveStatus('idle')
     setSubmitted(true)

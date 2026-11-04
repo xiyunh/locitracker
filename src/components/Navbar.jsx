@@ -230,6 +230,10 @@ export default function Navbar() {
   const closeMobile = () => setMenuOpen(false)
   const activeItem = navItems.find((item) => item.label === activeMenu)
 
+  // White logo while the transparent nav sits over the Enterprise page's navy header
+  const onInk =
+    location.pathname.startsWith('/enterprise') && !scrolled && !menuOpen && !activeMenu
+
   return (
     <>
       <AnimatePresence>
@@ -266,7 +270,7 @@ export default function Navbar() {
       {/* Dimmed, blurred page behind the open menu (Oura-style) */}
       <nav className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
         <Link to="/" className="inline-flex items-center" aria-label="Loci home">
-          <BrandLogo />
+          <BrandLogo tone={onInk ? 'white' : 'dark'} />
         </Link>
 
         <ul className="absolute top-1/2 left-1/2 hidden -translate-x-1/2 -translate-y-1/2 items-center gap-6 md:flex md:gap-8">

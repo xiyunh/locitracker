@@ -142,6 +142,15 @@ export function StoreProvider({ children }) {
         },
       })
       if (error) return { ok: false, error: error.message }
+      // Supabase returns a fake "success" (no identities, no email sent) when the
+      // address is already registered — surface that instead of promising an email.
+      if (data.user && !data.session && data.user.identities?.length === 0) {
+        return {
+          ok: false,
+          error:
+            'This email is already registered. Sign in instead — or use "Forgot your password?" if you need a new one.',
+        }
+      }
       signUpShopper({ name, email }).then((result) => {
         if (result?.emailSent) {
           setToast({

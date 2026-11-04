@@ -3,6 +3,7 @@ import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
 import { Button, SectionHeading } from './ui'
 import { inputClass } from '../lib/ui'
+import { createSubmissionId, joinWaitlist, savePreOrderLocally } from '../services/preorderApi'
 
 export default function Waitlist() {
   const [email, setEmail] = useState('')
@@ -24,6 +25,18 @@ export default function Waitlist() {
           className="w-full"
           onSubmit={(event) => {
             event.preventDefault()
+            const address = email.trim().toLowerCase()
+            if (!address) return
+            savePreOrderLocally({
+              id: createSubmissionId(address),
+              name: 'Waitlist',
+              email: address,
+              product: 'Waitlist',
+              createdAt: new Date().toISOString(),
+            })
+            // Fire-and-forget: records the entry server-side and sends the
+            // confirmation email; the local copy keeps the entry either way.
+            joinWaitlist({ email: address })
             setJoined(true)
             setEmail('')
           }}

@@ -22,6 +22,32 @@ export function savePreOrderLocally(submission) {
   )
 }
 
+/**
+ * Joins the waitlist via the edge function: records the entry server-side
+ * (deduped by email) and sends the one-time confirmation email.
+ * Returns { ok, created, emailSent } or null when unreachable.
+ */
+export async function joinWaitlist({ name = '', email, product = '' }) {
+  const config = getSupabaseConfig()
+  if (!config) return null
+
+  try {
+    const response = await fetch(`${config.url}/functions/v1/waitlist`, {
+      method: 'POST',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ name: name.trim(), email: email.trim().toLowerCase(), product }),
+    })
+    if (!response.ok) return null
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
 export async function savePreOrderToSupabase(submission) {
   const config = getSupabaseConfig()
   if (!config) return false
