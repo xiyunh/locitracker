@@ -22,6 +22,63 @@ export function savePreOrderLocally(submission) {
   )
 }
 
+/** GET first-drop stock: { total, remaining, priceUsd, maxPerPerson, paymentsReady } or null. */
+export async function fetchReserveStatus() {
+  const config = getSupabaseConfig()
+  if (!config) return null
+  try {
+    const response = await fetch(`${config.url}/functions/v1/checkout`, {
+      headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}` },
+    })
+    if (!response.ok) return null
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
+/** Creates a Stripe Checkout session for `quantity` tags. Returns { url } or null. */
+export async function startCheckout(quantity, email = '') {
+  const config = getSupabaseConfig()
+  if (!config) return null
+  try {
+    const response = await fetch(`${config.url}/functions/v1/checkout`, {
+      method: 'POST',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ quantity, email }),
+    })
+    if (!response.ok) return null
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
+/** Confirms a completed Stripe session on return. Returns { status, quantity } or null. */
+export async function confirmReservation(sessionId) {
+  const config = getSupabaseConfig()
+  if (!config) return null
+  try {
+    const response = await fetch(`${config.url}/functions/v1/checkout`, {
+      method: 'POST',
+      headers: {
+        apikey: config.anonKey,
+        Authorization: `Bearer ${config.anonKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ action: 'confirm', sessionId }),
+    })
+    if (!response.ok) return null
+    return await response.json()
+  } catch {
+    return null
+  }
+}
+
 /**
  * Joins the waitlist via the edge function: records the entry server-side
  * (deduped by email) and sends the one-time confirmation email.

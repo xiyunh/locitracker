@@ -2,7 +2,10 @@ import { useState, useEffect, useRef } from 'react'
 import { Link, NavLink, useLocation } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Menu, X, ChevronDown, ArrowRight, UserRound } from 'lucide-react'
-import { navItems } from '../data/navMenu'
+import { navItems as fullNavItems } from '../data/navMenu'
+import { LAUNCH_MODE } from '../config/launch'
+
+const navItems = LAUNCH_MODE ? [] : fullNavItems
 import BrandLogo from './BrandLogo'
 import StickerTag from './StickerTag'
 import { useStore } from '../context/store'
@@ -285,24 +288,28 @@ export default function Navbar() {
         </ul>
 
         <div className="flex items-center gap-1">
-          <Link
-            to={account ? '/account' : '/join'}
-            aria-label={account ? 'Account' : 'Create an account'}
-            className={iconButtonClass}
-          >
-            <UserRound size={20} strokeWidth={1.5} />
+          {!LAUNCH_MODE && (
+            <Link
+              to={account ? '/account' : '/join'}
+              aria-label={account ? 'Account' : 'Create an account'}
+              className={iconButtonClass}
+            >
+              <UserRound size={20} strokeWidth={1.5} />
+            </Link>
+          )}
+          <Link to="/waitlist" className={buttonClass('primary', 'sm', `ml-2 ${LAUNCH_MODE ? 'inline-flex' : 'hidden sm:inline-flex'}`)}>
+            {LAUNCH_MODE ? 'Reserve' : 'Join Waitlist'}
           </Link>
-          <Link to="/waitlist" className={buttonClass('primary', 'sm', 'ml-2 hidden sm:inline-flex')}>
-            Join Waitlist
-          </Link>
-          <button
-            type="button"
-            aria-label="Menu"
-            className={`${iconButtonClass} text-cream md:hidden`}
-            onClick={() => setMenuOpen(!menuOpen)}
-          >
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
+          {!LAUNCH_MODE && (
+            <button
+              type="button"
+              aria-label="Menu"
+              className={`${iconButtonClass} text-cream md:hidden`}
+              onClick={() => setMenuOpen(!menuOpen)}
+            >
+              {menuOpen ? <X size={22} /> : <Menu size={22} />}
+            </button>
+          )}
         </div>
       </nav>
 

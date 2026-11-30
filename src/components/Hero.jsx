@@ -3,6 +3,7 @@ import { ArrowRight } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import heroPoster from '../assets/hero-poster.webp'
 import { Button } from './ui'
+import { LAUNCH_MODE } from '../config/launch'
 
 // side notes — real dimensions, nothing invented
 const notes = [
@@ -67,14 +68,14 @@ export default function Hero() {
 
           <motion.div {...reveal(0.5)} className="mt-10 flex flex-wrap items-center gap-6">
             <Button to="/waitlist" size="lg" className="group min-w-48 text-base">
-              Join the Waitlist
+              Reserve yours
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
             </Button>
             <Link
-              to="/product/loci-sticker-single"
+              to={LAUNCH_MODE ? '/waitlist' : '/product/loci-sticker-single'}
               className="btn-glass inline-flex min-h-[3.25rem] items-center rounded-md px-7 text-sm font-medium text-cream"
             >
-              See the sticker
+              {LAUNCH_MODE ? '$25 · 200 made' : 'See the sticker'}
             </Link>
           </motion.div>
 

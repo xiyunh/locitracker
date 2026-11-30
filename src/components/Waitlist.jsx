@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { ArrowRight, CheckCircle2 } from 'lucide-react'
 import ScrollReveal from './ScrollReveal'
 import { Button, SectionHeading } from './ui'
@@ -13,9 +14,9 @@ export default function Waitlist() {
     <section className="border-t border-white/5 bg-gradient-to-b from-charcoal to-charcoal-mid py-24 lg:py-32">
       <div className="mx-auto grid max-w-7xl items-end gap-12 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
         <SectionHeading
-          eyebrow="Join the waitlist"
-          title="Be first in line for the next Loci drop."
-          copy="Early access to bundles, limited accessories, and launch pricing before they go live."
+          eyebrow="First drop"
+          title="200 tags. $25 each. Then they're gone."
+          copy="Reserve up to four from the first run, or join the waitlist free and we'll email you the moment anything changes."
         />
 
         <ScrollReveal
@@ -64,7 +65,12 @@ export default function Waitlist() {
           </div>
 
           <div className="mt-4 flex min-h-6 items-center justify-between gap-4">
-            <p className="text-xs text-cream/45">No spam. Unsubscribe anytime.</p>
+            <p className="text-xs text-cream/45">
+              No spam. Unsubscribe anytime.{' '}
+              <Link to="/waitlist" className="text-gold-light underline-offset-4 hover:underline">
+                Or reserve now →
+              </Link>
+            </p>
             {joined && (
               <p className="inline-flex items-center gap-2 text-sm text-gold-light">
                 <CheckCircle2 size={16} />

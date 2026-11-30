@@ -14,6 +14,7 @@ import BlogPage from './pages/BlogPage'
 import EnterprisePage from './pages/EnterprisePage'
 import ProductPage from './pages/ProductPage'
 import { StoreProvider } from './context/StoreContext'
+import { LAUNCH_MODE } from './config/launch'
 
 export default function App() {
   return (
@@ -21,12 +22,19 @@ export default function App() {
       <Routes>
         <Route element={<Layout />}>
           <Route index element={<HomePage />} />
-          <Route path="shop" element={<ShopPage />} />
-          <Route path="product/:id" element={<ProductPage />} />
-          <Route path="features" element={<FeaturesPage />} />
-          <Route path="blog" element={<BlogPage />} />
-          <Route path="experience" element={<ExperiencePage />} />
-          <Route path="enterprise" element={<EnterprisePage />} />
+          {!LAUNCH_MODE && (
+            <>
+              <Route path="shop" element={<ShopPage />} />
+              <Route path="product/:id" element={<ProductPage />} />
+              <Route path="features" element={<FeaturesPage />} />
+              <Route path="blog" element={<BlogPage />} />
+              <Route path="experience" element={<ExperiencePage />} />
+              <Route path="enterprise" element={<EnterprisePage />} />
+              <Route path="account" element={<AccountPage />} />
+              <Route path="join" element={<JoinPage />} />
+              <Route path="verified" element={<VerifiedPage />} />
+            </>
+          )}
           <Route path="waitlist" element={<PreOrderPage />} />
           <Route path="pre-order" element={<Navigate to="/waitlist" replace />} />
           <Route path="cart" element={<Navigate to="/waitlist" replace />} />
@@ -34,10 +42,8 @@ export default function App() {
           <Route path="privacy" element={<LegalPage page="privacy" />} />
           <Route path="accessibility" element={<LegalPage page="accessibility" />} />
           <Route path="returns" element={<LegalPage page="returns" />} />
-          <Route path="account" element={<AccountPage />} />
-          <Route path="join" element={<JoinPage />} />
-          <Route path="verified" element={<VerifiedPage />} />
           <Route path="contact" element={<ContactPage />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
     </StoreProvider>

@@ -1,57 +1,92 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { ArrowRight, CheckCircle2 } from 'lucide-react'
+import { ArrowRight, CheckCircle2, Lock, Minus, Plus } from 'lucide-react'
 import ScrollReveal from '../components/ScrollReveal'
 import WorldMap from '../components/WorldMap'
 import { Button } from '../components/ui'
 import { inputClass, labelClass } from '../lib/ui'
-import { catalog, getProductById, productLabel } from '../data/catalog'
+import { RESERVE } from '../config/launch'
 import {
+  confirmReservation,
   createSubmissionId,
+  fetchReserveStatus,
   joinWaitlist,
   savePreOrderLocally,
-  savePreOrderToSupabase,
+  startCheckout,
 } from '../services/preorderApi'
 
 export default function PreOrderPage() {
-  const [searchParams] = useSearchParams()
-  const requested = getProductById(searchParams.get('product'))
-  const trackers = catalog.filter((product) => product.category === 'Tracker')
+  const [searchParams, setSearchParams] = useSearchParams()
 
-  const [name, setName] = useState('')
-  const [email, setEmail] = useState('')
-  const [selected, setSelected] = useState(
-    requested?.category === 'Tracker' ? requested : trackers[0],
+  const [status, setStatus] = useState(null) // { remaining, paymentsReady } | null
+  const [quantity, setQuantity] = useState(1)
+  const [checkoutState, setCheckoutState] = useState('idle') // idle | starting | error
+  const [confirmed, setConfirmed] = useState(null) // { quantity } after a paid return
+  const [canceled] = useState(
+    () => new URLSearchParams(window.location.search).get('canceled') === '1',
   )
-  const [submitted, setSubmitted] = useState(false)
-  const [saveStatus, setSaveStatus] = useState('idle')
 
-  const handleSubmit = async (event) => {
+  const [email, setEmail] = useState('')
+  const [waitlistState, setWaitlistState] = useState('idle') // idle | saving | joined
+
+  useEffect(() => {
+    fetchReserveStatus().then((result) => {
+      if (result) setStatus(result)
+    })
+  }, [])
+
+  // Returning from Stripe: confirm the session server-side, then clean the URL.
+  useEffect(() => {
+    const sessionId = searchParams.get('session_id')
+    if (searchParams.get('reserved') === '1' && sessionId) {
+      confirmReservation(sessionId).then((result) => {
+        if (result?.status === 'paid') {
+          setConfirmed({ quantity: result.quantity })
+          fetchReserveStatus().then((s) => s && setStatus(s))
+        }
+      })
+    }
+    if (searchParams.get('reserved') || searchParams.get('canceled')) {
+      setSearchParams({}, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
+
+  const remaining = status?.remaining ?? null
+  const soldOut = remaining !== null && remaining <= 0
+  const maxQuantity = Math.min(
+    RESERVE.maxPerPerson,
+    remaining !== null && remaining > 0 ? remaining : RESERVE.maxPerPerson,
+  )
+  const paymentsReady = status?.paymentsReady !== false
+
+  const adjustQuantity = (delta) =>
+    setQuantity((q) => Math.min(maxQuantity, Math.max(1, q + delta)))
+
+  const handleReserve = async () => {
+    setCheckoutState('starting')
+    const result = await startCheckout(quantity)
+    if (result?.url) {
+      window.location.assign(result.url)
+      return
+    }
+    setCheckoutState('error')
+  }
+
+  const handleJoinWaitlist = async (event) => {
     event.preventDefault()
-    if (!name.trim() || !email.trim() || !selected) return
-
-    setSaveStatus('saving')
-    const submission = {
-      id: createSubmissionId(email),
-      name: name.trim(),
-      email: email.trim().toLowerCase(),
-      product: productLabel(selected),
+    const address = email.trim().toLowerCase()
+    if (!address) return
+    setWaitlistState('saving')
+    savePreOrderLocally({
+      id: createSubmissionId(address),
+      name: 'Waitlist',
+      email: address,
+      product: 'Waitlist',
       createdAt: new Date().toISOString(),
-    }
-
-    savePreOrderLocally(submission)
-    // The edge function records the entry and sends the confirmation email;
-    // if it is unreachable, fall back to a direct table insert.
-    const result = await joinWaitlist(submission)
-    if (!result) {
-      try {
-        await savePreOrderToSupabase(submission)
-      } catch {
-        // Saved locally either way; the waitlist entry is not lost.
-      }
-    }
-    setSaveStatus('idle')
-    setSubmitted(true)
+    })
+    await joinWaitlist({ email: address })
+    setWaitlistState('joined')
+    setEmail('')
   }
 
   return (
@@ -83,15 +118,21 @@ export default function PreOrderPage() {
           <ScrollReveal variant="up" delay={0}>
             <p className="flex items-center justify-center gap-3 text-[0.65rem] font-medium tracking-[0.35em] text-gold uppercase">
               <span className="h-px w-8 shrink-0 bg-gold/70" aria-hidden="true" />
-              Waitlist
+              First drop
               <span className="h-px w-8 shrink-0 bg-gold/70" aria-hidden="true" />
             </p>
             <h1 className="mt-6 font-display text-6xl leading-[0.98] font-medium tracking-tight text-cream lowercase sm:text-7xl">
               reserve your loci
             </h1>
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-cream/65">
-              First in line for the first drop. No payment today.
+              ${RESERVE.priceUsd} per tag, tax not included. Only {RESERVE.totalUnits} pieces in the
+              first run — max {RESERVE.maxPerPerson} per person.
             </p>
+            {remaining !== null && (
+              <p className="mt-3 text-[0.7rem] font-medium tracking-[0.3em] text-gold-light uppercase">
+                {soldOut ? 'Sold out' : `${remaining} of ${RESERVE.totalUnits} left`}
+              </p>
+            )}
           </ScrollReveal>
 
           <ScrollReveal
@@ -99,75 +140,131 @@ export default function PreOrderPage() {
             delay={1}
             className="mt-10 rounded-2xl bg-white p-6 text-left shadow-2xl shadow-black/35 sm:p-8"
           >
-            {submitted ? (
+            {confirmed ? (
               <div className="py-4 text-center">
                 <CheckCircle2 size={34} strokeWidth={1.4} className="mx-auto text-gold-light" />
                 <h2 className="mt-5 font-display text-4xl font-medium text-cream">
-                  You&rsquo;re on the list.
+                  You&rsquo;re in.
                 </h2>
                 <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-cream/65">
-                  Thanks, {name}. We saved your spot for the {selected.name} {selected.variant}{' '}
-                  and will email {email} when the first drop opens.
+                  {confirmed.quantity
+                    ? `${confirmed.quantity} ${confirmed.quantity === 1 ? 'tag' : 'tags'} reserved.`
+                    : 'Your reservation is confirmed.'}{' '}
+                  A receipt is on its way to your email, and your Loci ships with the first drop.
+                </p>
+              </div>
+            ) : soldOut ? (
+              <div className="py-4 text-center">
+                <h2 className="font-display text-4xl font-medium text-cream">All 200 are gone.</h2>
+                <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-cream/65">
+                  The first run sold out. Join the waitlist below and you&rsquo;ll get first access
+                  to the next one.
                 </p>
               </div>
             ) : (
-              <form className="space-y-5" onSubmit={handleSubmit}>
-                <fieldset>
-                  <legend className={labelClass}>Your pack</legend>
-                  <div className="mt-2 grid grid-cols-2 gap-2">
-                    {trackers.map((product) => {
-                      const active = selected?.id === product.id
-                      return (
-                        <button
-                          key={product.id}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setSelected(product)}
-                          className={`min-h-12 rounded-md border text-sm transition-colors ${
-                            active
-                              ? 'border-brand bg-brand text-white'
-                              : 'border-cream/15 text-cream/70 hover:border-cream/35 hover:text-cream'
-                          }`}
-                        >
-                          {product.variant}
-                        </button>
-                      )
-                    })}
+              <>
+                {canceled && (
+                  <p className="mb-5 rounded-md bg-[#eef0f5] px-4 py-3 text-sm text-cream/75">
+                    Checkout canceled — your card was not charged. Reserve whenever you&rsquo;re
+                    ready.
+                  </p>
+                )}
+                <p className={labelClass}>How many tags?</p>
+                <div className="mt-3 flex items-center justify-between gap-4">
+                  <div className="flex items-center gap-1 rounded-md border border-cream/15">
+                    <button
+                      type="button"
+                      aria-label="Fewer tags"
+                      onClick={() => adjustQuantity(-1)}
+                      disabled={quantity <= 1}
+                      className="flex h-12 w-12 items-center justify-center text-cream/70 transition-colors hover:text-cream disabled:opacity-30"
+                    >
+                      <Minus size={16} />
+                    </button>
+                    <span className="w-10 text-center font-display text-2xl font-medium text-cream">
+                      {quantity}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="More tags"
+                      onClick={() => adjustQuantity(1)}
+                      disabled={quantity >= maxQuantity}
+                      className="flex h-12 w-12 items-center justify-center text-cream/70 transition-colors hover:text-cream disabled:opacity-30"
+                    >
+                      <Plus size={16} />
+                    </button>
                   </div>
-                </fieldset>
-                <div>
-                  <label htmlFor="waitlist-name" className={labelClass}>
-                    Name
-                  </label>
-                  <input
-                    id="waitlist-name"
-                    type="text"
-                    value={name}
-                    onChange={(event) => setName(event.target.value)}
-                    placeholder="Your name"
-                    required
-                    className={`mt-2 ${inputClass}`}
-                  />
+                  <div className="text-right">
+                    <p className="font-display text-3xl font-medium text-cream">
+                      ${quantity * RESERVE.priceUsd}
+                    </p>
+                    <p className="text-xs text-cream/55">
+                      {quantity} × ${RESERVE.priceUsd} · tax not included
+                    </p>
+                  </div>
                 </div>
-                <div>
-                  <label htmlFor="waitlist-email" className={labelClass}>
-                    Email
-                  </label>
-                  <input
-                    id="waitlist-email"
-                    type="email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    placeholder="you@example.com"
-                    required
-                    className={`mt-2 ${inputClass}`}
-                  />
-                </div>
-                <Button type="submit" disabled={saveStatus === 'saving'} className="w-full">
-                  {saveStatus === 'saving' ? 'Saving…' : 'Join the waitlist'}
-                  <ArrowRight size={16} />
-                </Button>
-              </form>
+
+                {paymentsReady ? (
+                  <>
+                    <Button
+                      type="button"
+                      onClick={handleReserve}
+                      disabled={checkoutState === 'starting' || remaining === null}
+                      className="mt-6 w-full"
+                    >
+                      {checkoutState === 'starting'
+                        ? 'Opening secure checkout…'
+                        : `Reserve ${quantity} for $${quantity * RESERVE.priceUsd}`}
+                      <ArrowRight size={16} />
+                    </Button>
+                    {checkoutState === 'error' && (
+                      <p className="mt-3 text-sm text-[#a2543c]">
+                        Checkout could not be opened — please try again in a moment.
+                      </p>
+                    )}
+                    <p className="mt-4 flex items-center justify-center gap-2 text-xs text-cream/50">
+                      <Lock size={12} />
+                      Secure payment by Stripe · shipping &amp; tax calculated at checkout
+                    </p>
+                  </>
+                ) : (
+                  <p className="mt-6 rounded-md bg-[#eef0f5] px-4 py-3 text-sm leading-relaxed text-cream/75">
+                    Secure checkout opens shortly. Join the waitlist below and we&rsquo;ll email you
+                    the moment reservations go live.
+                  </p>
+                )}
+              </>
+            )}
+
+            {!confirmed && (
+              <div className="mt-7 border-t border-cream/10 pt-6">
+                {waitlistState === 'joined' ? (
+                  <p className="inline-flex items-center gap-2 text-sm text-gold-light">
+                    <CheckCircle2 size={16} />
+                    You are on the list — check your inbox.
+                  </p>
+                ) : (
+                  <form onSubmit={handleJoinWaitlist}>
+                    <label htmlFor="waitlist-email" className={labelClass}>
+                      {soldOut ? 'Join the waitlist for the next run' : 'Not ready to pay? Join the waitlist instead'}
+                    </label>
+                    <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                      <input
+                        id="waitlist-email"
+                        type="email"
+                        value={email}
+                        onChange={(event) => setEmail(event.target.value)}
+                        placeholder="you@example.com"
+                        required
+                        className={`${inputClass} flex-1`}
+                      />
+                      <Button type="submit" variant="secondary" disabled={waitlistState === 'saving'}>
+                        {waitlistState === 'saving' ? 'Saving…' : 'Join free'}
+                      </Button>
+                    </div>
+                  </form>
+                )}
+              </div>
             )}
           </ScrollReveal>
 
@@ -177,17 +274,8 @@ export default function PreOrderPage() {
             as="p"
             className="mx-auto mt-7 max-w-md text-sm leading-relaxed text-cream/65"
           >
-            Loci is a sticker-thin tracker — under 2&nbsp;mm, with 22 months of battery.
-            You&rsquo;ll be notified the moment Loci drops.
-          </ScrollReveal>
-
-          <ScrollReveal
-            variant="fade"
-            delay={3}
-            as="p"
-            className="mt-5 text-[0.65rem] font-medium tracking-[0.3em] text-cream/45 uppercase"
-          >
-            No payment today · Early access · Leave anytime
+            Loci is a sticker-thin tracker — under 2&nbsp;mm, with 22 months of battery. Reserved
+            tags ship with the first drop.
           </ScrollReveal>
         </div>
       </section>

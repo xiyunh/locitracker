@@ -66,12 +66,13 @@ Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
-  let name = "", email = "", product = "";
+  let name = "", email = "", product = "", debug = false;
   try {
     const body = await req.json();
     name = String(body.name ?? "").replace(/[\r\n\t\u0000-\u001f]/g, " ").trim().slice(0, 120);
     email = String(body.email ?? "").trim().toLowerCase();
     product = String(body.product ?? "").replace(/[\r\n\t\u0000-\u001f]/g, " ").trim().slice(0, 120);
+    debug = body.debug === true;
   } catch {
     return json({ error: "invalid body" }, 400);
   }
@@ -124,8 +125,11 @@ Deno.serve(async (req) => {
 
   // Send the confirmation only once per address, and only if Resend is configured.
   let emailSent = false;
+  let sendError: string | null = null;
   const alreadyConfirmed = Boolean(existing?.confirmation_email_sent_at);
   const resendKey = Deno.env.get("RESEND_API_KEY");
+  if (!resendKey) sendError = "RESEND_API_KEY not set";
+  else if (alreadyConfirmed) sendError = "already confirmed";
   if (!alreadyConfirmed && resendKey) {
     const siteUrl = Deno.env.get("SITE_URL") ?? "https://locitracker.com";
     const from = Deno.env.get("WELCOME_FROM") ?? "Loci <onboarding@resend.dev>";
@@ -142,7 +146,8 @@ Deno.serve(async (req) => {
     });
     emailSent = response.ok;
     if (!emailSent) {
-      console.error("waitlist confirmation send failed:", response.status, await response.text());
+      sendError = `resend ${response.status}: ${(await response.text()).slice(0, 300)}`;
+      console.error("waitlist confirmation send failed:", sendError);
     } else {
       await supabase
         .from("preorders")
@@ -151,5 +156,9 @@ Deno.serve(async (req) => {
     }
   }
 
-  return json({ ok: true, created, emailSent, v: 1 });
+  return json(
+    debug
+      ? { ok: true, created, emailSent, sendError, from: Deno.env.get("WELCOME_FROM") ?? null, v: 2 }
+      : { ok: true, created, emailSent, v: 2 },
+  );
 });

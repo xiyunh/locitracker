@@ -5,6 +5,7 @@ import ScrollReveal from './ScrollReveal'
 import BrandLogo from './BrandLogo'
 import { Button } from './ui'
 import { inputClass } from '../lib/ui'
+import { LAUNCH_MODE } from '../config/launch'
 
 const columns = [
   {
@@ -97,6 +98,30 @@ function FooterLink({ link }) {
 export default function Footer() {
   const [email, setEmail] = useState('')
   const [subscribed, setSubscribed] = useState(false)
+
+  if (LAUNCH_MODE) {
+    return (
+      <footer id="footer" className="border-t border-white/10 bg-charcoal-light">
+        <div className="mx-auto max-w-7xl px-6 py-12 lg:px-10">
+          <div className="flex flex-col gap-8 md:flex-row md:items-center md:justify-between">
+            <BrandLogo variant="footer" />
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              {[...legal, { label: 'Contact Us', to: '/contact' }].map((item) => (
+                <li key={item.label}>
+                  <Link to={item.to} className="text-xs text-cream/50 transition-colors hover:text-cream">
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <p className="mt-8 text-xs leading-relaxed text-cream/40">
+            © 2026 Loci — the world&apos;s first sticker tracker. All rights reserved.
+          </p>
+        </div>
+      </footer>
+    )
+  }
 
   return (
     <footer id="footer" className="border-t border-white/10 bg-charcoal-light">
