@@ -15,12 +15,31 @@ import {
   startCheckout,
 } from '../services/preorderApi'
 
+// Checkout Studio appearance for the embedded Stripe form.
+const stripeAppearance = {
+  theme: 'stripe',
+  labels: 'auto',
+  inputs: 'spaced',
+  variables: {
+    borderRadius: '4px',
+    colorBackground: '#ffffff',
+    colorDanger: '#df1b41',
+    colorPrimary: '#0570de',
+    colorSuccess: '#00c853',
+    colorText: '#30313d',
+    fontFamily: 'default',
+    fontSizeBase: '16px',
+    spacingUnit: '4px',
+  },
+}
+
 export default function PreOrderPage() {
   const [searchParams, setSearchParams] = useSearchParams()
 
   const [status, setStatus] = useState(null) // { remaining, paymentsReady } | null
   const [quantity, setQuantity] = useState(1)
   const [checkoutState, setCheckoutState] = useState('idle') // idle | starting | error
+  const [clientSecret, setClientSecret] = useState(null) // embedded form open when set
   const [confirmed, setConfirmed] = useState(null) // { quantity } after a paid return
   const [canceled] = useState(
     () => new URLSearchParams(window.location.search).get('canceled') === '1',
@@ -63,14 +82,60 @@ export default function PreOrderPage() {
     setQuantity((q) => Math.min(maxQuantity, Math.max(1, q + delta)))
 
   const handleReserve = async () => {
+    if (!window.Stripe || !import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY) {
+      setCheckoutState('error')
+      return
+    }
     setCheckoutState('starting')
     const result = await startCheckout(quantity)
+    if (result?.clientSecret) {
+      setClientSecret(result.clientSecret)
+      setCheckoutState('idle')
+      return
+    }
     if (result?.url) {
+      // Hosted-checkout fallback, in case the function ever returns a URL.
       window.location.assign(result.url)
       return
     }
     setCheckoutState('error')
   }
+
+  // Mount the embedded Stripe Checkout form (ui_mode "form", Dahlia SDK).
+  useEffect(() => {
+    if (!clientSecret) return undefined
+    const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
+    if (!window.Stripe || !publishableKey) return undefined
+    let cancelled = false
+    const stripe = window.Stripe(publishableKey)
+    const checkout = stripe.initCheckoutFormSdk({
+      clientSecret: Promise.resolve(clientSecret),
+      appearance: stripeAppearance,
+    })
+    const form = checkout.createForm({ layout: 'expanded' })
+    form.mount('#checkout-form')
+    checkout.loadActions().then((loadActionsResult) => {
+      if (cancelled) return
+      if (loadActionsResult.type === 'success') {
+        form.on('confirm', async (event) => {
+          try {
+            await loadActionsResult.actions.confirm({ formConfirmEvent: event })
+          } catch (error) {
+            console.error('Payment confirmation error:', error)
+          }
+        })
+      }
+    })
+    return () => {
+      cancelled = true
+      try {
+        form.unmount?.()
+        form.destroy?.()
+      } catch {
+        /* form already gone */
+      }
+    }
+  }, [clientSecret])
 
   const handleJoinWaitlist = async (event) => {
     event.preventDefault()
@@ -125,13 +190,33 @@ export default function PreOrderPage() {
               reserve your loci
             </h1>
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-cream/65">
-              ${RESERVE.priceUsd} per tag, tax not included. Only {RESERVE.totalUnits} pieces in the
-              first run — max {RESERVE.maxPerPerson} per person.
+              <s className="text-cream/40">$30</s>{' '}
+              <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag at
+              launch, plus tax at checkout. Only {RESERVE.totalUnits} pieces in the alpha run — max{' '}
+              {RESERVE.maxPerPerson} per person. Perfect for the student ID that keeps wandering
+              off.
             </p>
             {remaining !== null && (
-              <p className="mt-3 text-[0.7rem] font-medium tracking-[0.3em] text-gold-light uppercase">
-                {soldOut ? 'Sold out' : `${remaining} of ${RESERVE.totalUnits} left`}
-              </p>
+              <div className="mx-auto mt-5 max-w-xs">
+                <p className="text-[0.7rem] font-medium tracking-[0.3em] text-gold-light uppercase">
+                  {soldOut ? 'Sold out' : `${remaining} of ${RESERVE.totalUnits} left`}
+                </p>
+                <div
+                  className="mt-2 h-1 overflow-hidden rounded-full bg-cream/15"
+                  role="progressbar"
+                  aria-label="Share of the alpha run claimed"
+                  aria-valuemin={0}
+                  aria-valuemax={RESERVE.totalUnits}
+                  aria-valuenow={RESERVE.totalUnits - remaining}
+                >
+                  <div
+                    className="h-full rounded-full bg-gold-light transition-[width] duration-700"
+                    style={{
+                      width: `${Math.max(2, Math.round(((RESERVE.totalUnits - remaining) / RESERVE.totalUnits) * 100))}%`,
+                    }}
+                  />
+                </div>
+              </div>
             )}
           </ScrollReveal>
 
@@ -160,6 +245,22 @@ export default function PreOrderPage() {
                   The first run sold out. Join the waitlist below and you&rsquo;ll get first access
                   to the next one.
                 </p>
+              </div>
+            ) : clientSecret ? (
+              <div>
+                <div className="mb-4 flex items-center justify-between">
+                  <p className="font-display text-2xl font-medium text-cream">
+                    Secure checkout · ${quantity * RESERVE.priceUsd} + tax
+                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setClientSecret(null)}
+                    className="text-sm text-cream/60 underline-offset-4 hover:text-cream hover:underline"
+                  >
+                    Back
+                  </button>
+                </div>
+                <div id="checkout-form" />
               </div>
             ) : (
               <>
@@ -196,12 +297,25 @@ export default function PreOrderPage() {
                   </div>
                   <div className="text-right">
                     <p className="font-display text-3xl font-medium text-cream">
+                      <s className="mr-2 text-xl font-normal text-cream/35">${quantity * 30}</s>
                       ${quantity * RESERVE.priceUsd}
                     </p>
                     <p className="text-xs text-cream/55">
-                      {quantity} × ${RESERVE.priceUsd} · tax not included
+                      {quantity} × ${RESERVE.priceUsd} · plus tax at checkout
                     </p>
                   </div>
+                </div>
+
+                <div className="mt-6 rounded-md border border-gold/30 bg-[#faf6ee] px-4 py-3">
+                  <p className="text-[0.65rem] font-semibold tracking-[0.25em] text-gold uppercase">
+                    Alpha batch — read before reserving
+                  </p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-cream/70">
+                    This is our first production run, and you&rsquo;re getting it at the alpha
+                    price. Hardware and app are still being polished — expect some rough edges
+                    while we iterate. Your tags ship once certification and final production are
+                    complete; we&rsquo;ll email you progress and timelines along the way.
+                  </p>
                 </div>
 
                 {paymentsReady ? (
@@ -214,7 +328,7 @@ export default function PreOrderPage() {
                     >
                       {checkoutState === 'starting'
                         ? 'Opening secure checkout…'
-                        : `Reserve ${quantity} for $${quantity * RESERVE.priceUsd}`}
+                        : `Pre-order ${quantity} for $${quantity * RESERVE.priceUsd}`}
                       <ArrowRight size={16} />
                     </Button>
                     {checkoutState === 'error' && (

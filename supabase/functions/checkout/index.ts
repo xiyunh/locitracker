@@ -4,7 +4,7 @@
 //          SITE_URL=https://locitracker.com
 //
 //   GET  /checkout                     -> { total, remaining, priceUsd, maxPerPerson }
-//   POST /checkout {quantity, email?}  -> { url }  (Stripe Checkout redirect)
+//   POST /checkout {quantity, email?}  -> { clientSecret }  (embedded Checkout form, ui_mode "form")
 //   POST /checkout {action:"confirm", sessionId} -> { status, quantity }
 //
 // Inventory: 200 units. remaining = 200 - paid - pending holds younger than 1h,
@@ -46,11 +46,14 @@ async function unitsTaken(supabase: ReturnType<typeof createClient>) {
   return (data ?? []).reduce((sum, row) => sum + (row.quantity ?? 0), 0);
 }
 
+const STRIPE_API_VERSION = "2026-03-25.dahlia";
+
 async function stripe(path: string, params: Record<string, string>, key: string) {
   const response = await fetch(`https://api.stripe.com/v1/${path}`, {
     method: "POST",
     headers: {
       Authorization: `Bearer ${key}`,
+      "Stripe-Version": STRIPE_API_VERSION,
       "Content-Type": "application/x-www-form-urlencoded",
     },
     body: new URLSearchParams(params),
@@ -103,7 +106,12 @@ Deno.serve(async (req) => {
     try {
       const response = await fetch(
         `https://api.stripe.com/v1/checkout/sessions/${sessionId}`,
-        { headers: { Authorization: `Bearer ${stripeKey}` } },
+        {
+          headers: {
+            Authorization: `Bearer ${stripeKey}`,
+            "Stripe-Version": STRIPE_API_VERSION,
+          },
+        },
       );
       const session = await response.json();
       if (!response.ok) throw new Error(session?.error?.message ?? "lookup failed");
@@ -143,23 +151,45 @@ Deno.serve(async (req) => {
     }
 
     const siteUrl = (Deno.env.get("SITE_URL") ?? "https://locitracker.com").replace(/\/$/, "");
+    // Checkout Studio config (custom_embedded_web_0001): embedded form, Dahlia API.
     const params: Record<string, string> = {
       mode: "payment",
+      ui_mode: "form",
+      integration_identifier: "custom_embedded_web_0001",
+      billing_address_collection: "auto",
+      "phone_number_collection[enabled]": "false",
+      "automatic_tax[enabled]": "true",
+      submit_type: "auto",
+      "name_collection[individual][enabled]": "true",
+      "shipping_address_collection[allowed_countries][0]": "CA",
+      "shipping_address_collection[allowed_countries][1]": "US",
       "line_items[0][price_data][currency]": "usd",
       "line_items[0][price_data][unit_amount]": String(PRICE_CENTS),
-      "line_items[0][price_data][product_data][name]": "Loci Sticker — first drop",
+      "line_items[0][price_data][product_data][name]": "Loci Sticker — first drop (alpha batch)",
       "line_items[0][price_data][product_data][description]":
-        "Sticker-thin tracker, 40 x 40 mm, under 2 mm. One of 200 first-run units.",
+        "Sticker-thin tracker, 40 x 40 mm, under 2 mm. One of 200 alpha-batch units; ships after certification and production.",
+      "line_items[0][price_data][product_data][tax_code]": "txcd_99999999",
       "line_items[0][quantity]": String(quantity),
       "metadata[quantity]": String(quantity),
-      success_url: `${siteUrl}/waitlist?reserved=1&session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${siteUrl}/waitlist?canceled=1`,
-      "shipping_address_collection[allowed_countries][0]": "US",
-      "shipping_address_collection[allowed_countries][1]": "CA",
+      return_url: `${siteUrl}/waitlist?reserved=1&session_id={CHECKOUT_SESSION_ID}`,
     };
     if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) params.customer_email = email;
 
-    const session = await stripe("checkout/sessions", params, stripeKey);
+    let session;
+    try {
+      session = await stripe("checkout/sessions", params, stripeKey);
+    } catch (e) {
+      // Automatic tax needs a head-office address in Stripe settings; until it
+      // is set, fall back to tax-free sessions rather than blocking checkout.
+      if (String(e).toLowerCase().includes("tax")) {
+        console.error("automatic tax unavailable, retrying without it:", e);
+        delete params["automatic_tax[enabled]"];
+        delete params["line_items[0][price_data][product_data][tax_code]"];
+        session = await stripe("checkout/sessions", params, stripeKey);
+      } else {
+        throw e;
+      }
+    }
 
     const { error: insertError } = await supabase.from("reservations").insert({
       stripe_session_id: session.id,
@@ -169,7 +199,7 @@ Deno.serve(async (req) => {
     });
     if (insertError) console.error("reservation insert failed:", insertError.message);
 
-    return json({ url: session.url });
+    return json({ clientSecret: session.client_secret });
   } catch (e) {
     console.error("checkout failed:", e);
     return json({ error: "checkout failed" }, 500);

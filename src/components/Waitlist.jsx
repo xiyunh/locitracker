@@ -14,9 +14,9 @@ export default function Waitlist() {
     <section className="border-t border-white/5 bg-gradient-to-b from-charcoal to-charcoal-mid py-24 lg:py-32">
       <div className="mx-auto grid max-w-7xl items-end gap-12 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
         <SectionHeading
-          eyebrow="First drop"
+          eyebrow="Alpha batch"
           title="200 tags. $25 each. Then they're gone."
-          copy="Reserve up to four from the first run, or join the waitlist free and we'll email you the moment anything changes."
+          copy="$30 at launch — $25 for the alpha run. Stick one to the student ID that keeps disappearing. Reserve up to four, or join the waitlist free and we'll email you the moment anything changes."
         />
 
         <ScrollReveal

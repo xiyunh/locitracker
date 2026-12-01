@@ -1,9 +1,7 @@
 import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
-import { Link } from 'react-router-dom'
 import heroPoster from '../assets/hero-poster.webp'
 import { Button } from './ui'
-import { LAUNCH_MODE } from '../config/launch'
 
 // side notes — real dimensions, nothing invented
 const notes = [
@@ -63,20 +61,21 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p {...reveal(0.38)} className="mt-8 max-w-sm text-base leading-relaxed text-cream/55">
-            Peel, stick, and stop losing things.
+            Stick it to your student ID, keys, or wallet — and never lose them again.
           </motion.p>
 
-          <motion.div {...reveal(0.5)} className="mt-10 flex flex-wrap items-center gap-6">
-            <Button to="/waitlist" size="lg" className="group min-w-48 text-base">
-              Reserve yours
+          <motion.div {...reveal(0.5)} className="mt-10">
+            <Button
+              to="/waitlist"
+              size="lg"
+              className="group min-w-56 text-base shadow-[0_0_34px_rgba(150,118,58,0.45)] ring-1 ring-gold/40"
+            >
+              Pre-order now · <s className="font-normal opacity-60">$30</s> $25
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
             </Button>
-            <Link
-              to={LAUNCH_MODE ? '/waitlist' : '/product/loci-sticker-single'}
-              className="btn-glass inline-flex min-h-[3.25rem] items-center rounded-md px-7 text-sm font-medium text-cream"
-            >
-              {LAUNCH_MODE ? '$25 · 200 made' : 'See the sticker'}
-            </Link>
+            <p className="mt-4 text-[0.65rem] font-medium tracking-[0.3em] text-cream/50 uppercase">
+              Alpha batch · only 200 made · max 4 each
+            </p>
           </motion.div>
 
         </div>
