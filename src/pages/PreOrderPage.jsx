@@ -5,7 +5,7 @@ import ScrollReveal from '../components/ScrollReveal'
 import WorldMap from '../components/WorldMap'
 import { Button } from '../components/ui'
 import { inputClass, labelClass } from '../lib/ui'
-import { RESERVE } from '../config/launch'
+import { RESERVE, STRIPE_PUBLISHABLE_KEY } from '../config/launch'
 import {
   confirmReservation,
   createSubmissionId,
@@ -82,7 +82,7 @@ export default function PreOrderPage() {
     setQuantity((q) => Math.min(maxQuantity, Math.max(1, q + delta)))
 
   const handleReserve = async () => {
-    if (!window.Stripe || !import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY) {
+    if (!window.Stripe || !STRIPE_PUBLISHABLE_KEY) {
       setCheckoutState('error')
       return
     }
@@ -104,7 +104,7 @@ export default function PreOrderPage() {
   // Mount the embedded Stripe Checkout form (ui_mode "form", Dahlia SDK).
   useEffect(() => {
     if (!clientSecret) return undefined
-    const publishableKey = import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY
+    const publishableKey = STRIPE_PUBLISHABLE_KEY
     if (!window.Stripe || !publishableKey) return undefined
     let cancelled = false
     const stripe = window.Stripe(publishableKey)
