@@ -32,17 +32,17 @@ These parameters were configured in Checkout Studio and are already set correctl
 | integration_identifier | custom_embedded_web_0001 |
 | billing_address_collection | auto |
 | phone_number_collection | { enabled: false } |
-| automatic_tax | { enabled: true } |
+| automatic_tax | { enabled: false } |
 | submit_type | auto |
 | shipping_address_collection | { allowed_countries: [CA, US] } |
-| name_collection | { individual: { enabled: true } } |
+| name_collection | { individual: { enabled: true, optional: true } } |
 
 `payment_method_collection` was omitted because `mode` is `"payment"` (it only applies to subscriptions).
 
 ## Setup
 
 1. **Publishable key** — done: test key bundled via src/config/launch.js and verified on the live site.
-2. **Automatic tax** — Stripe refuses tax-enabled sessions until a head-office address is set: https://dashboard.stripe.com/test/settings/tax (and the same in live mode). Until then the function automatically retries without tax so checkout still works; once the address is set, tax starts applying on its own.
+2. **Automatic tax** — disabled in Checkout Studio; no tax is added at checkout. Re-enable it there (and set a head-office address at https://dashboard.stripe.com/settings/tax) if you later want tax collected.
 3. **Secrets already in place** — `STRIPE_SECRET_KEY` (test) is set on the Supabase project; the `checkout` function is deployed with `--no-verify-jwt`.
 
 ## How It Works
@@ -64,7 +64,6 @@ Any future expiry, any CVC, any postal code.
 
 ## Next Steps
 
-- Set the head-office address to activate automatic tax.
 - When ready for real money: activate the Stripe account, swap `STRIPE_SECRET_KEY` to `sk_live_...` and `VITE_STRIPE_PUBLISHABLE_KEY` to `pk_live_...`.
 - Optional hardening: a `checkout.session.completed` webhook (`STRIPE_WEBHOOK_SECRET`) as a second confirmation path; fulfillment/order-tracking emails for paid reservations (Resend is already wired).
 - Reservations live in the Supabase `reservations` table; Stripe Dashboard is the source of truth for payments.

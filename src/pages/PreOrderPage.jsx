@@ -24,7 +24,7 @@ const stripeAppearance = {
     borderRadius: '4px',
     colorBackground: '#ffffff',
     colorDanger: '#df1b41',
-    colorPrimary: '#0570de',
+    colorPrimary: '#073464',
     colorSuccess: '#00c853',
     colorText: '#30313d',
     fontFamily: 'default',
@@ -192,7 +192,7 @@ export default function PreOrderPage() {
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-cream/65">
               <s className="text-cream/40">$30</s>{' '}
               <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag at
-              launch, plus tax at checkout. Only {RESERVE.totalUnits} pieces in the alpha run — max{' '}
+              launch — no tax surprises at checkout. Only {RESERVE.totalUnits} pieces in the alpha run — max{' '}
               {RESERVE.maxPerPerson} per person. Perfect for the student ID that keeps wandering
               off.
             </p>
@@ -250,7 +250,7 @@ export default function PreOrderPage() {
               <div>
                 <div className="mb-4 flex items-center justify-between">
                   <p className="font-display text-2xl font-medium text-cream">
-                    Secure checkout · ${quantity * RESERVE.priceUsd} + tax
+                    Secure checkout · ${quantity * RESERVE.priceUsd}
                   </p>
                   <button
                     type="button"
@@ -301,7 +301,7 @@ export default function PreOrderPage() {
                       ${quantity * RESERVE.priceUsd}
                     </p>
                     <p className="text-xs text-cream/55">
-                      {quantity} × ${RESERVE.priceUsd} · plus tax at checkout
+                      {quantity} × ${RESERVE.priceUsd} · no tax added
                     </p>
                   </div>
                 </div>
@@ -338,7 +338,7 @@ export default function PreOrderPage() {
                     )}
                     <p className="mt-4 flex items-center justify-center gap-2 text-xs text-cream/50">
                       <Lock size={12} />
-                      Secure payment by Stripe · shipping &amp; tax calculated at checkout
+                      Secure payment by Stripe · shipping address collected at checkout
                     </p>
                   </>
                 ) : (

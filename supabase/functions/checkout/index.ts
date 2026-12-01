@@ -158,9 +158,10 @@ Deno.serve(async (req) => {
       integration_identifier: "custom_embedded_web_0001",
       billing_address_collection: "auto",
       "phone_number_collection[enabled]": "false",
-      "automatic_tax[enabled]": "true",
+      "automatic_tax[enabled]": "false",
       submit_type: "auto",
       "name_collection[individual][enabled]": "true",
+      "name_collection[individual][optional]": "true",
       "shipping_address_collection[allowed_countries][0]": "CA",
       "shipping_address_collection[allowed_countries][1]": "US",
       "line_items[0][price_data][currency]": "usd",
@@ -168,28 +169,13 @@ Deno.serve(async (req) => {
       "line_items[0][price_data][product_data][name]": "Loci Sticker — first drop (alpha batch)",
       "line_items[0][price_data][product_data][description]":
         "Sticker-thin tracker, 40 x 40 mm, under 2 mm. One of 200 alpha-batch units; ships after certification and production.",
-      "line_items[0][price_data][product_data][tax_code]": "txcd_99999999",
       "line_items[0][quantity]": String(quantity),
       "metadata[quantity]": String(quantity),
       return_url: `${siteUrl}/waitlist?reserved=1&session_id={CHECKOUT_SESSION_ID}`,
     };
     if (/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) params.customer_email = email;
 
-    let session;
-    try {
-      session = await stripe("checkout/sessions", params, stripeKey);
-    } catch (e) {
-      // Automatic tax needs a head-office address in Stripe settings; until it
-      // is set, fall back to tax-free sessions rather than blocking checkout.
-      if (String(e).toLowerCase().includes("tax")) {
-        console.error("automatic tax unavailable, retrying without it:", e);
-        delete params["automatic_tax[enabled]"];
-        delete params["line_items[0][price_data][product_data][tax_code]"];
-        session = await stripe("checkout/sessions", params, stripeKey);
-      } else {
-        throw e;
-      }
-    }
+    const session = await stripe("checkout/sessions", params, stripeKey);
 
     const { error: insertError } = await supabase.from("reservations").insert({
       stripe_session_id: session.id,
