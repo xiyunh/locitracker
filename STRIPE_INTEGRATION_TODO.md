@@ -10,11 +10,11 @@ Client: [src/pages/PreOrderPage.jsx](src/pages/PreOrderPage.jsx) (embedded form 
 The following values are placeholders and must be updated before the embedded form can render.
 
 **Files containing placeholders:**
-- [.env.local](.env.local) (gitignored — also set the same variable in Vercel project settings for the deployed site)
+- [src/config/launch.js](src/config/launch.js) (the publishable key ships in the bundle — it is public by design; `VITE_STRIPE_PUBLISHABLE_KEY` in `.env.local` overrides it when set)
 
 | Field | Current Value | What to Set |
 |-------|--------------|-------------|
-| VITE_STRIPE_PUBLISHABLE_KEY | *(empty)* | Your publishable key (`pk_test_...` now, `pk_live_...` at launch) from https://dashboard.stripe.com/test/apikeys. Vite requires the `VITE_` prefix for browser-visible variables; set it in `.env.local` locally **and** in Vercel → Project → Settings → Environment Variables. |
+| STRIPE_PUBLISHABLE_KEY (launch.js fallback) | `pk_test_...` (set) | Swap the fallback to `pk_live_...` at launch. The site deploys via GitHub Pages (.github/workflows/deploy.yml), which cannot inject env vars — the bundled fallback is what production uses. |
 | STRIPE_SECRET_KEY (Supabase secret) | `sk_test_...` (set) | Already set to your test key via `supabase secrets set`. Swap to `sk_live_...` when going live. Never give this the `VITE_` prefix. |
 
 Note on `mode` and `line_items` (sample_only fields): your existing call already uses real values — `mode: "payment"` and inline `price_data` (USD 25.00/tag) — so they were kept as-is. If you later create a Product/Price in the Dashboard, you can swap `price_data` for a `price: price_...` reference, but it is not required.
@@ -41,7 +41,7 @@ These parameters were configured in Checkout Studio and are already set correctl
 
 ## Setup
 
-1. **Publishable key** — fill `VITE_STRIPE_PUBLISHABLE_KEY` in `.env.local` and in Vercel env vars (see above), then redeploy the site.
+1. **Publishable key** — done: test key bundled via src/config/launch.js and verified on the live site.
 2. **Automatic tax** — Stripe refuses tax-enabled sessions until a head-office address is set: https://dashboard.stripe.com/test/settings/tax (and the same in live mode). Until then the function automatically retries without tax so checkout still works; once the address is set, tax starts applying on its own.
 3. **Secrets already in place** — `STRIPE_SECRET_KEY` (test) is set on the Supabase project; the `checkout` function is deployed with `--no-verify-jwt`.
 
@@ -64,7 +64,6 @@ Any future expiry, any CVC, any postal code.
 
 ## Next Steps
 
-- Add the publishable key (the only blocker for the embedded form rendering).
 - Set the head-office address to activate automatic tax.
 - When ready for real money: activate the Stripe account, swap `STRIPE_SECRET_KEY` to `sk_live_...` and `VITE_STRIPE_PUBLISHABLE_KEY` to `pk_live_...`.
 - Optional hardening: a `checkout.session.completed` webhook (`STRIPE_WEBHOOK_SECRET`) as a second confirmation path; fulfillment/order-tracking emails for paid reservations (Resend is already wired).
