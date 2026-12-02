@@ -73,7 +73,7 @@ export default function Hero() {
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
             </Button>
             <p className="mt-4 text-[0.65rem] font-medium tracking-[0.18em] text-cream/50 uppercase sm:tracking-[0.3em]">
-              Alpha batch · only 200 made · max 4 each
+              Alpha batch · only 200 made
             </p>
           </motion.div>
 
