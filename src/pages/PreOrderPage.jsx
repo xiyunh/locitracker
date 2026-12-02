@@ -6,10 +6,12 @@ import WorldMap from '../components/WorldMap'
 import { Button } from '../components/ui'
 import { inputClass, labelClass } from '../lib/ui'
 import { RESERVE, STRIPE_PUBLISHABLE_KEY } from '../config/launch'
+import { pad2, useCountdown } from '../lib/useCountdown'
 import {
   confirmReservation,
   createSubmissionId,
   fetchReserveStatus,
+  fetchWaitlistCount,
   joinWaitlist,
   savePreOrderLocally,
   startCheckout,
@@ -47,10 +49,15 @@ export default function PreOrderPage() {
 
   const [email, setEmail] = useState('')
   const [waitlistState, setWaitlistState] = useState('idle') // idle | saving | joined
+  const [waitlistCount, setWaitlistCount] = useState(null)
+  const countdown = useCountdown()
 
   useEffect(() => {
     fetchReserveStatus().then((result) => {
       if (result) setStatus(result)
+    })
+    fetchWaitlistCount().then((count) => {
+      if (count !== null) setWaitlistCount(count)
     })
   }, [])
 
@@ -70,12 +77,7 @@ export default function PreOrderPage() {
     }
   }, [searchParams, setSearchParams])
 
-  const remaining = status?.remaining ?? null
-  const soldOut = remaining !== null && remaining <= 0
-  const maxQuantity = Math.min(
-    RESERVE.maxPerPerson,
-    remaining !== null && remaining > 0 ? remaining : RESERVE.maxPerPerson,
-  )
+  const maxQuantity = RESERVE.maxPerPerson
   const paymentsReady = status?.paymentsReady !== false
 
   const adjustQuantity = (delta) =>
@@ -151,6 +153,7 @@ export default function PreOrderPage() {
     })
     await joinWaitlist({ email: address })
     setWaitlistState('joined')
+    setWaitlistCount((count) => (count === null ? count : count + 1))
     setEmail('')
   }
 
@@ -191,31 +194,33 @@ export default function PreOrderPage() {
             </h1>
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-cream/65">
               <s className="text-cream/40">$30</s>{' '}
-              <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag at
-              launch. Only {RESERVE.totalUnits} pieces in the alpha run.
+              <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag —
+              alpha pricing until December&nbsp;31.
             </p>
-            {remaining !== null && (
-              <div className="mx-auto mt-5 max-w-xs">
-                <p className="text-[0.7rem] font-medium tracking-[0.3em] text-gold-light uppercase">
-                  {soldOut ? 'Sold out' : `${remaining} of ${RESERVE.totalUnits} left`}
-                </p>
-                <div
-                  className="mt-2 h-1 overflow-hidden rounded-full bg-cream/15"
-                  role="progressbar"
-                  aria-label="Share of the alpha run claimed"
-                  aria-valuemin={0}
-                  aria-valuemax={RESERVE.totalUnits}
-                  aria-valuenow={RESERVE.totalUnits - remaining}
-                >
-                  <div
-                    className="h-full rounded-full bg-gold-light transition-[width] duration-700"
-                    style={{
-                      width: `${Math.max(2, Math.round(((RESERVE.totalUnits - remaining) / RESERVE.totalUnits) * 100))}%`,
-                    }}
-                  />
+            <div className="mx-auto mt-6">
+              <p className="text-[0.7rem] font-medium tracking-[0.3em] text-gold-light uppercase">
+                {countdown.expired ? 'Alpha pricing has ended' : 'Alpha price ends in'}
+              </p>
+              {!countdown.expired && (
+                <div className="mt-3 flex items-start justify-center gap-5">
+                  {[
+                    [countdown.days, 'days'],
+                    [pad2(countdown.hours), 'hours'],
+                    [pad2(countdown.minutes), 'min'],
+                    [pad2(countdown.seconds), 'sec'],
+                  ].map(([value, label]) => (
+                    <div key={label} className="w-14">
+                      <p className="font-display text-4xl font-medium text-cream tabular-nums">
+                        {value}
+                      </p>
+                      <p className="mt-1 text-[0.6rem] tracking-[0.25em] text-cream/55 uppercase">
+                        {label}
+                      </p>
+                    </div>
+                  ))}
                 </div>
-              </div>
-            )}
+              )}
+            </div>
           </ScrollReveal>
 
           <ScrollReveal
@@ -234,14 +239,6 @@ export default function PreOrderPage() {
                     ? `${confirmed.quantity} ${confirmed.quantity === 1 ? 'tag' : 'tags'} reserved.`
                     : 'Your reservation is confirmed.'}{' '}
                   A receipt is on its way to your email. We&rsquo;ll keep in touch.
-                </p>
-              </div>
-            ) : soldOut ? (
-              <div className="py-4 text-center">
-                <h2 className="font-display text-4xl font-medium text-cream">All 200 are gone.</h2>
-                <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-cream/65">
-                  The first run sold out. Join the waitlist below and you&rsquo;ll get first access
-                  to the next one.
                 </p>
               </div>
             ) : clientSecret ? (
@@ -321,7 +318,7 @@ export default function PreOrderPage() {
                     <Button
                       type="button"
                       onClick={handleReserve}
-                      disabled={checkoutState === 'starting' || remaining === null}
+                      disabled={checkoutState === 'starting'}
                       className="mt-6 w-full"
                     >
                       {checkoutState === 'starting'
@@ -350,6 +347,14 @@ export default function PreOrderPage() {
 
             {!confirmed && (
               <div className="mt-7 border-t border-cream/10 pt-6">
+                {waitlistCount !== null && (
+                  <p className="mb-3 text-xs text-cream/55">
+                    <span className="font-semibold text-gold">
+                      {waitlistCount.toLocaleString()}
+                    </span>{' '}
+                    people already on the list
+                  </p>
+                )}
                 {waitlistState === 'joined' ? (
                   <p className="inline-flex items-center gap-2 text-sm text-gold-light">
                     <CheckCircle2 size={16} />
@@ -358,7 +363,7 @@ export default function PreOrderPage() {
                 ) : (
                   <form onSubmit={handleJoinWaitlist}>
                     <label htmlFor="waitlist-email" className={labelClass}>
-                      {soldOut ? 'Join the waitlist for the next run' : 'Not ready to pay? Join the waitlist instead'}
+                      Not ready to pay? Join the waitlist instead
                     </label>
                     <div className="mt-2 flex flex-col gap-2 sm:flex-row">
                       <input

@@ -37,6 +37,22 @@ export async function fetchReserveStatus() {
   }
 }
 
+/** GET the public waitlist signup counter. Returns a number or null. */
+export async function fetchWaitlistCount() {
+  const config = getSupabaseConfig()
+  if (!config) return null
+  try {
+    const response = await fetch(`${config.url}/functions/v1/waitlist`, {
+      headers: { apikey: config.anonKey, Authorization: `Bearer ${config.anonKey}` },
+    })
+    if (!response.ok) return null
+    const body = await response.json()
+    return typeof body.count === 'number' ? body.count : null
+  } catch {
+    return null
+  }
+}
+
 /** Creates a Stripe Checkout session for `quantity` tags. Returns { url } or null. */
 export async function startCheckout(quantity, email = '') {
   const config = getSupabaseConfig()

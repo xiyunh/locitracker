@@ -9,8 +9,13 @@ const allowedOrigin = Deno.env.get("ALLOWED_ORIGIN") ?? "*";
 const corsHeaders = {
   "Access-Control-Allow-Origin": allowedOrigin,
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
 };
+
+// Public signup counter: starts at the base and counts real joins from launch on
+// (rows older than COUNT_SINCE are internal test entries and don't count).
+const WAITLIST_COUNTER_BASE = 1310;
+const COUNT_SINCE = "2026-12-01T00:00:00Z";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -63,6 +68,24 @@ function confirmationHtml(rawName: string, rawProduct: string, siteUrl: string) 
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
+
+  // GET -> the public waitlist counter.
+  if (req.method === "GET") {
+    const counterKey =
+      Deno.env.get("SB_SECRET_KEY") ?? Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+    if (!counterKey) return json({ error: "server key not configured" }, 500);
+    const sb = createClient(Deno.env.get("SUPABASE_URL")!, counterKey);
+    const { count, error } = await sb
+      .from("preorders")
+      .select("id", { count: "exact", head: true })
+      .gte("created_at", COUNT_SINCE);
+    if (error) {
+      console.error("waitlist count failed:", error.message);
+      return json({ error: "count failed" }, 500);
+    }
+    return json({ count: WAITLIST_COUNTER_BASE + (count ?? 0) });
+  }
+
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
   let name = "", email = "", product = "", debug = false;
