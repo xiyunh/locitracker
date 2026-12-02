@@ -192,9 +192,7 @@ export default function PreOrderPage() {
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-cream/65">
               <s className="text-cream/40">$30</s>{' '}
               <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag at
-              launch — no tax surprises at checkout. Only {RESERVE.totalUnits} pieces in the alpha run — max{' '}
-              {RESERVE.maxPerPerson} per person. Perfect for the student ID that keeps wandering
-              off.
+              launch. Only {RESERVE.totalUnits} pieces in the alpha run.
             </p>
             {remaining !== null && (
               <div className="mx-auto mt-5 max-w-xs">
@@ -301,7 +299,7 @@ export default function PreOrderPage() {
                       ${quantity * RESERVE.priceUsd}
                     </p>
                     <p className="text-xs text-cream/55">
-                      {quantity} × ${RESERVE.priceUsd} · no tax added
+                      {quantity} × ${RESERVE.priceUsd}
                     </p>
                   </div>
                 </div>
@@ -312,9 +310,9 @@ export default function PreOrderPage() {
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-cream/70">
                     This is our first production run, and you&rsquo;re getting it at the alpha
-                    price. Hardware and app are still being polished — expect some rough edges
-                    while we iterate. Your tags ship once certification and final production are
-                    complete; we&rsquo;ll email you progress and timelines along the way.
+                    price. Hardware and app are still being tested. You&rsquo;ll get your tags
+                    once certification and final production are complete; we&rsquo;ll email you
+                    progress and timelines along the way.
                   </p>
                 </div>
 
@@ -388,8 +386,7 @@ export default function PreOrderPage() {
             as="p"
             className="mx-auto mt-7 max-w-md text-sm leading-relaxed text-cream/65"
           >
-            Loci is a sticker-thin tracker — under 2&nbsp;mm, with 22 months of battery. Reserved
-            tags ship with the first drop.
+            Loci is a sticker-thin tracker — under 1.5&nbsp;mm, with 22 months of battery.
           </ScrollReveal>
         </div>
       </section>
