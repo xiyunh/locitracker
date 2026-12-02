@@ -187,7 +187,7 @@ Deno.serve(async (req) => {
       "automatic_tax[enabled]": "true",
       submit_type: "auto",
       "name_collection[individual][enabled]": "true",
-      "name_collection[individual][optional]": "true",
+      "name_collection[individual][optional]": "false",
       "shipping_address_collection[allowed_countries][0]": "CA",
       "shipping_address_collection[allowed_countries][1]": "US",
       "line_items[0][price_data][currency]": "usd",
