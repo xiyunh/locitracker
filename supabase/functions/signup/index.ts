@@ -49,8 +49,7 @@ function welcomeHtml(rawName: string, siteUrl: string) {
       Loci shopper profile. If this wasn&rsquo;t you, you can ignore this email, or reply
       &ldquo;unsubscribe&rdquo; and we will remove the address. Questions? Write to
       <a href="mailto:info@locitracker.com" style="color:#9aa6b2;">info@locitracker.com</a>.<br />
-      &copy; 2026 Loci &mdash; the world&rsquo;s first sticker tracker.<br />
-      Loci &middot; [REGISTERED BUSINESS ADDRESS &mdash; replace before launch]
+      &copy; 2026 Loci &mdash; the world&rsquo;s first sticker tracker.
     </p>
   </div>
 </body></html>`;
