@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight } from 'lucide-react'
 import heroPoster from '../assets/hero-poster.webp'
 import { Button } from './ui'
+import { pad2, useCountdown } from '../lib/useCountdown'
 
 // side notes — real dimensions, nothing invented
 const notes = [
@@ -18,6 +19,7 @@ const reveal = (delay = 0) => ({
 })
 
 export default function Hero() {
+  const countdown = useCountdown()
   return (
     <section className="relative min-h-[94vh] overflow-hidden">
       {/* product film as the backdrop */}
@@ -72,8 +74,10 @@ export default function Hero() {
               Pre-order now · <s className="font-normal opacity-60">$30</s> $25
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
             </Button>
-            <p className="mt-4 text-[0.65rem] font-medium tracking-[0.18em] text-cream/50 uppercase sm:tracking-[0.3em]">
-              Alpha batch · only 200 made
+            <p className="mt-4 text-[0.65rem] font-medium tracking-[0.14em] text-cream/50 uppercase tabular-nums sm:tracking-[0.25em]">
+              {countdown.expired
+                ? 'The waitlist has closed'
+                : `Waitlist closes in ${countdown.days}d ${pad2(countdown.hours)}h ${pad2(countdown.minutes)}m ${pad2(countdown.seconds)}s`}
             </p>
           </motion.div>
 
