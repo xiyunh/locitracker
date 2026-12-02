@@ -85,14 +85,14 @@ Deno.serve(async (req) => {
         const account = await response.json();
         if (!response.ok) throw new Error(account?.error?.message ?? "account lookup failed");
         return json({
-          keyMode: stripeKey.startsWith("sk_live") ? "live" : "test",
+          keyMode: stripeKey.includes("_live_") || stripeKey.startsWith("sk_live") ? "live" : "test",
           detailsSubmitted: Boolean(account.details_submitted),
           chargesEnabled: Boolean(account.charges_enabled),
           payoutsEnabled: Boolean(account.payouts_enabled),
         });
       } catch (e) {
         console.error("account probe failed:", e);
-        return json({ error: "account probe failed" }, 500);
+        return json({ error: "account probe failed", detail: String(e?.message ?? e).slice(0, 200) }, 500);
       }
     }
     try {
@@ -184,7 +184,7 @@ Deno.serve(async (req) => {
       integration_identifier: "custom_embedded_web_0001",
       billing_address_collection: "auto",
       "phone_number_collection[enabled]": "false",
-      "automatic_tax[enabled]": "false",
+      "automatic_tax[enabled]": "true",
       submit_type: "auto",
       "name_collection[individual][enabled]": "true",
       "name_collection[individual][optional]": "true",
