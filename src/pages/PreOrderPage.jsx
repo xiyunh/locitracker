@@ -233,7 +233,7 @@ export default function PreOrderPage() {
                   {confirmed.quantity
                     ? `${confirmed.quantity} ${confirmed.quantity === 1 ? 'tag' : 'tags'} reserved.`
                     : 'Your reservation is confirmed.'}{' '}
-                  A receipt is on its way to your email, and your Loci ships with the first drop.
+                  A receipt is on its way to your email. We&rsquo;ll keep in touch.
                 </p>
               </div>
             ) : soldOut ? (
