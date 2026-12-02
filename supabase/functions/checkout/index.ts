@@ -72,6 +72,27 @@ Deno.serve(async (req) => {
   if (!supabase) return json({ error: "server key not configured" }, 500);
 
   if (req.method === "GET") {
+    // Account activation probe: GET ?account=1 -> is the Stripe account live-ready?
+    if (new URL(req.url).searchParams.get("account") === "1") {
+      const stripeKey = Deno.env.get("STRIPE_SECRET_KEY");
+      if (!stripeKey) return json({ error: "payments not configured" }, 503);
+      try {
+        const response = await fetch("https://api.stripe.com/v1/account", {
+          headers: { Authorization: `Bearer ${stripeKey}`, "Stripe-Version": STRIPE_API_VERSION },
+        });
+        const account = await response.json();
+        if (!response.ok) throw new Error(account?.error?.message ?? "account lookup failed");
+        return json({
+          keyMode: stripeKey.startsWith("sk_live") ? "live" : "test",
+          detailsSubmitted: Boolean(account.details_submitted),
+          chargesEnabled: Boolean(account.charges_enabled),
+          payoutsEnabled: Boolean(account.payouts_enabled),
+        });
+      } catch (e) {
+        console.error("account probe failed:", e);
+        return json({ error: "account probe failed" }, 500);
+      }
+    }
     try {
       const taken = await unitsTaken(supabase);
       return json({

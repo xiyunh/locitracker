@@ -32,14 +32,14 @@ function welcomeHtml(rawName: string, siteUrl: string) {
   return `<!doctype html>
 <html><body style="margin:0;padding:0;background:#071018;font-family:'Helvetica Neue',Arial,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:48px 28px;color:#f5f0e8;">
-    <p style="font-size:11px;letter-spacing:4px;color:#d2b478;text-transform:uppercase;margin:0;">Loci</p>
+    <img src="${siteUrl}/loci-logo-white.png" alt="LOCI" width="96" style="display:block;width:96px;height:auto;margin:0;" />
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:34px;line-height:1.15;margin:18px 0 0;color:#f5f0e8;">
       Welcome, ${name}.
     </h1>
     <p style="font-size:15px;line-height:1.7;color:#c8ccd4;margin:18px 0 0;">
       Your Loci profile is ready. You now get early word on drops, order tracking,
       and faster checkout for the world&rsquo;s first sticker tracker &mdash; under
-      2&nbsp;mm thick, with 22 months of battery life.
+      1.5&nbsp;mm thick, with 22 months of battery life.
     </p>
     <a href="${siteUrl}/shop" style="display:inline-block;margin:28px 0 0;background:#f5f0e8;color:#11385b;text-decoration:none;font-size:13px;letter-spacing:1px;padding:14px 26px;border-radius:6px;font-weight:600;">
       SHOP LOCI

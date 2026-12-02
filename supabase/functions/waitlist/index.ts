@@ -37,7 +37,7 @@ function confirmationHtml(rawName: string, rawProduct: string, siteUrl: string) 
   return `<!doctype html>
 <html><body style="margin:0;padding:0;background:#071018;font-family:'Helvetica Neue',Arial,sans-serif;">
   <div style="max-width:560px;margin:0 auto;padding:48px 28px;color:#f5f0e8;">
-    <p style="font-size:11px;letter-spacing:4px;color:#d2b478;text-transform:uppercase;margin:0;">Loci</p>
+    <img src="${siteUrl}/loci-logo-white.png" alt="LOCI" width="96" style="display:block;width:96px;height:auto;margin:0;" />
     <h1 style="font-family:Georgia,'Times New Roman',serif;font-weight:500;font-size:34px;line-height:1.15;margin:18px 0 0;color:#f5f0e8;">
       ${greeting}
     </h1>
