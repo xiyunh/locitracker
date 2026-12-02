@@ -142,18 +142,20 @@ Deno.serve(async (req) => {
       const session = await response.json();
       if (!response.ok) throw new Error(session?.error?.message ?? "lookup failed");
       if (session.payment_status === "paid") {
+        const quantity = Number(session.metadata?.quantity ?? 0) || null;
+        // Upsert so a paid session is recorded even if its pending row is gone.
         await supabase
           .from("reservations")
-          .update({
+          .upsert({
+            stripe_session_id: sessionId,
             status: "paid",
+            quantity: quantity ?? 1,
             email: session.customer_details?.email ?? null,
             name: session.customer_details?.name ?? null,
             amount_total: session.amount_total ?? null,
             currency: session.currency ?? null,
             paid_at: new Date().toISOString(),
-          })
-          .eq("stripe_session_id", sessionId);
-        const quantity = Number(session.metadata?.quantity ?? 0) || null;
+          }, { onConflict: "stripe_session_id" });
         return json({ status: "paid", quantity });
       }
       return json({ status: session.payment_status ?? "unknown" });
