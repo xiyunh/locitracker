@@ -2,7 +2,7 @@ import logoLight from '../assets/loci-logo-light.png'
 import logoWhite from '../assets/loci-logo-white.png'
 
 const sizes = {
-  nav: 'h-14 w-24 sm:h-16 sm:w-28',
+  nav: 'h-10 w-[4.5rem] sm:h-16 sm:w-28',
   footer: 'h-20 w-32',
 }
 

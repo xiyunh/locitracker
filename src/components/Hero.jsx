@@ -5,11 +5,10 @@ import { Button } from './ui'
 
 // side notes — real dimensions, nothing invented
 const notes = [
-  ['40 mm', 'card width'],
-  ['40 mm', 'card height'],
-  ['<1.5 mm', 'profile'],
+  ['40 mm', 'width'],
+  ['40 mm', 'height'],
+  ['<1.5 mm', 'thick'],
   ['22 mo', 'battery'],
-  ['1 tap', 'to pair'],
 ]
 
 const reveal = (delay = 0) => ({
@@ -61,7 +60,7 @@ export default function Hero() {
           </motion.h1>
 
           <motion.p {...reveal(0.38)} className="mt-8 max-w-sm text-base leading-relaxed text-cream/55">
-            Stick it to your student ID, keys, or wallet — and never lose them again.
+            Stick it to your ID, water bottle, wallet... never lose anything again.
           </motion.p>
 
           <motion.div {...reveal(0.5)} className="mt-10">
@@ -73,7 +72,7 @@ export default function Hero() {
               Pre-order now · <s className="font-normal opacity-60">$30</s> $25
               <ArrowRight size={17} className="transition-transform group-hover:translate-x-1" />
             </Button>
-            <p className="mt-4 text-[0.65rem] font-medium tracking-[0.3em] text-cream/50 uppercase">
+            <p className="mt-4 text-[0.65rem] font-medium tracking-[0.18em] text-cream/50 uppercase sm:tracking-[0.3em]">
               Alpha batch · only 200 made · max 4 each
             </p>
           </motion.div>

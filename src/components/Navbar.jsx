@@ -271,7 +271,7 @@ export default function Navbar() {
       }}
     >
       {/* Dimmed, blurred page behind the open menu (Oura-style) */}
-      <nav className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-4 lg:px-10">
+      <nav className="relative mx-auto flex max-w-7xl items-center justify-between px-6 py-2 sm:py-4 lg:px-10">
         <Link to="/" className="inline-flex items-center" aria-label="Loci home">
           <BrandLogo tone={onInk ? 'white' : 'dark'} />
         </Link>
