@@ -194,12 +194,12 @@ export default function PreOrderPage() {
             </h1>
             <p className="mx-auto mt-5 max-w-md text-base leading-relaxed text-cream/65">
               <s className="text-cream/40">$30</s>{' '}
-              <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag —
-              alpha pricing until December&nbsp;31.
+              <span className="font-semibold text-cream">${RESERVE.priceUsd}</span> per tag.
+              The waitlist closes December&nbsp;31.
             </p>
             <div className="mx-auto mt-6">
               <p className="text-[0.7rem] font-medium tracking-[0.3em] text-gold-light uppercase">
-                {countdown.expired ? 'Alpha pricing has ended' : 'Alpha price ends in'}
+                {countdown.expired ? 'The waitlist has closed' : 'Waitlist closes in'}
               </p>
               {!countdown.expired && (
                 <div className="mt-3 flex items-start justify-center gap-5">

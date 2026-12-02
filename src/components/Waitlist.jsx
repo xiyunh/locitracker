@@ -27,7 +27,7 @@ export default function Waitlist() {
       <div className="mx-auto grid max-w-7xl items-end gap-12 px-6 lg:grid-cols-[1.1fr_0.9fr] lg:px-10">
         <SectionHeading
           eyebrow="Alpha batch"
-          title="$25 a tag until Dec 31. Then it's $30."
+          title="$25 a tag. Waitlist closes Dec 31."
           copy="$30 at launch — $25 for the alpha run. Stick one to the student ID that keeps disappearing. Reserve up to four, or join the waitlist free and we'll email you the moment anything changes."
         />
 

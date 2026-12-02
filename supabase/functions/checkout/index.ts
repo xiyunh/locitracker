@@ -196,7 +196,7 @@ Deno.serve(async (req) => {
       "line_items[0][price_data][unit_amount]": String(PRICE_CENTS),
       "line_items[0][price_data][product_data][name]": "Loci Sticker — first drop (alpha batch)",
       "line_items[0][price_data][product_data][description]":
-        "Sticker-thin tracker, 40 x 40 mm, under 1.5 mm. Alpha-batch unit at the $25 alpha price; you'll get your tags once certification and production are complete.",
+        "Sticker-thin tracker, 40 x 40 mm, under 1.5 mm. Alpha-batch unit; you'll get your tags once certification and production are complete.",
       "line_items[0][quantity]": String(quantity),
       "metadata[quantity]": String(quantity),
       return_url: `${siteUrl}/waitlist?reserved=1&session_id={CHECKOUT_SESSION_ID}`,

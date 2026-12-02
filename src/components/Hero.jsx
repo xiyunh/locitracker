@@ -76,8 +76,8 @@ export default function Hero() {
             </Button>
             <p className="mt-4 text-[0.65rem] font-medium tracking-[0.14em] text-cream/50 uppercase tabular-nums sm:tracking-[0.25em]">
               {countdown.expired
-                ? 'Alpha pricing has ended'
-                : `Alpha price ends in ${countdown.days}d ${pad2(countdown.hours)}h ${pad2(countdown.minutes)}m ${pad2(countdown.seconds)}s`}
+                ? 'The waitlist has closed'
+                : `Waitlist closes in ${countdown.days}d ${pad2(countdown.hours)}h ${pad2(countdown.minutes)}m ${pad2(countdown.seconds)}s`}
             </p>
           </motion.div>
 
