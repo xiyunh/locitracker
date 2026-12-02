@@ -21,4 +21,4 @@ export const RESERVE = {
  */
 export const STRIPE_PUBLISHABLE_KEY = 
   import.meta.env.VITE_STRIPE_PUBLISHABLE_KEY ||
-  'pk_test_51UhmEH2ezTQoH72wxXVQY0tmOnJjP7NsKnc8bQnPXASzPUQPwFueUeFKrsUlvK760ui8Q8vof53fn3UtuwPVgA4V00frxEhdzt'
+  'pk_live_51Ui0hKQiYBzdJ1ekkxA3aI7QtszfA3U8QQRAa3gUOz5lZeE9XCiPf9br2hXh843ipfy2MSsywHnSPsNDaZ53els500C9vchFHi'

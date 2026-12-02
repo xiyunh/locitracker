@@ -11,7 +11,9 @@
 // so a checkout in progress briefly holds its units without needing a webhook.
 import { createClient } from "npm:@supabase/supabase-js@2";
 
-const TOTAL_UNITS = 200;
+const TOTAL_UNITS = 200; // public batch size (display only)
+const HARD_CAP = 4000; // real stop — orders keep working past the displayed 200
+const MIN_REMAINING_SHOWN = 4; // display floor: never reads sold out, stepper still allows max 4
 const PRICE_CENTS = 2500;
 const MAX_PER_PERSON = 4;
 
@@ -95,9 +97,12 @@ Deno.serve(async (req) => {
     }
     try {
       const taken = await unitsTaken(supabase);
+      const remaining = taken >= TOTAL_UNITS - MIN_REMAINING_SHOWN
+        ? MIN_REMAINING_SHOWN
+        : TOTAL_UNITS - taken;
       return json({
         total: TOTAL_UNITS,
-        remaining: Math.max(0, TOTAL_UNITS - taken),
+        remaining,
         priceUsd: PRICE_CENTS / 100,
         maxPerPerson: MAX_PER_PERSON,
         paymentsReady: Boolean(Deno.env.get("STRIPE_SECRET_KEY")),
@@ -167,8 +172,8 @@ Deno.serve(async (req) => {
 
   try {
     const taken = await unitsTaken(supabase);
-    if (taken + quantity > TOTAL_UNITS) {
-      return json({ error: "sold out", remaining: Math.max(0, TOTAL_UNITS - taken) }, 409);
+    if (taken + quantity > HARD_CAP) {
+      return json({ error: "sold out", remaining: 0 }, 409);
     }
 
     const siteUrl = (Deno.env.get("SITE_URL") ?? "https://locitracker.com").replace(/\/$/, "");
