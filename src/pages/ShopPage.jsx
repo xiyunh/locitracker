@@ -12,7 +12,7 @@ const packs = catalog.filter((product) => product.category === 'Tracker')
 const compareRows = [
   { label: 'In the box', single: '1 Loci Sticker', four: '4 Loci Stickers' },
   { label: 'Best for', single: 'Keys, a wallet, or a passport', four: 'Luggage, bags, remotes, and shared items' },
-  { label: 'Size', single: '40 × 40 mm, under 2 mm thin', four: '40 × 40 mm, under 2 mm thin' },
+  { label: 'Size', single: '40 × 40 mm, under 1.5 mm thin', four: '40 × 40 mm, under 1.5 mm thin' },
   { label: 'Battery', single: '22 months', four: '22 months' },
   { label: 'Re-stickable', single: 'Yes, with refill pads', four: 'Yes, with refill pads' },
   { label: 'Pricing', single: 'Announced at launch', four: 'Announced at launch' },

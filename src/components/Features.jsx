@@ -182,7 +182,7 @@ function Comparison() {
           </span>
         </div>
         <div className="mt-6 space-y-4">
-          <BarRow name="Loci Sticker" value="under 2 mm" pct={22} highlight />
+          <BarRow name="Loci Sticker" value="under 1.5 mm" pct={17} highlight />
           <BarRow name="Typical clip-on tag" value="~8 mm" pct={100} />
         </div>
       </ScrollReveal>
@@ -257,7 +257,7 @@ export default function Features() {
               className="aspect-[4/5] w-full rounded-2xl object-cover shadow-xl shadow-black/10"
             />
           }
-          specs={['<2 mm thin', '22 months battery', 'Re-stickable']}
+          specs={['<1.5 mm thin', '22 months battery', 'Re-stickable']}
         >
           <p>
             Loci is not a tag you clip on — it is a sticker you press on. At under two

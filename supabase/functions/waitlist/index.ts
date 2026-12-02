@@ -44,7 +44,7 @@ function confirmationHtml(rawName: string, rawProduct: string, siteUrl: string) 
     <p style="font-size:15px;line-height:1.7;color:#c8ccd4;margin:18px 0 0;">
       ${productLine}You&rsquo;ll be the first to hear when the first Loci drop opens &mdash;
       early access, launch pricing, and limited accessories before anyone else.
-      Loci is the world&rsquo;s first sticker tracker: under 2&nbsp;mm thick,
+      Loci is the world&rsquo;s first sticker tracker: under 1.5&nbsp;mm thick,
       with 22 months of battery life. Stick it on, and find anything.
     </p>
     <a href="${siteUrl}/features" style="display:inline-block;margin:28px 0 0;background:#f5f0e8;color:#11385b;text-decoration:none;font-size:13px;letter-spacing:1px;padding:14px 26px;border-radius:6px;font-weight:600;">

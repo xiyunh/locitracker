@@ -7,7 +7,7 @@ import { Button } from './ui'
 const notes = [
   ['40 mm', 'card width'],
   ['40 mm', 'card height'],
-  ['<2 mm', 'profile'],
+  ['<1.5 mm', 'profile'],
   ['22 mo', 'battery'],
   ['1 tap', 'to pair'],
 ]

@@ -7,7 +7,7 @@ import { Button, Eyebrow } from '../components/ui'
 import { badgeClass } from '../lib/ui'
 import { catalog, getProductById } from '../data/catalog'
 
-const trackerSpecs = ['Under 2 mm thin', '22-month battery', 'Pairs in one tap', 'Finds through the Loci network']
+const trackerSpecs = ['Under 1.5 mm thin', '22-month battery', 'Pairs in one tap', 'Finds through the Loci network']
 const accessorySpecs = ['Fits every Loci Sticker', 'Ships with the first drop']
 
 export default function ProductPage() {
